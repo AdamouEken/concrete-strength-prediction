@@ -1,7 +1,7 @@
 # Predicting Concrete Compressive Strength
 
 A machine-learning case study that predicts the 28-day compressive strength of
-concrete directly from its mix design and curing age — turning a 28-day lab wait
+concrete directly from its mix design and curing age  turning a 28-day lab wait
 into a same-day decision for quality control, cost control, and mix optimization.
 
 ## Results
