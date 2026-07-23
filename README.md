@@ -1,53 +1,63 @@
-# Predicting Concrete Compressive Strength
+# Concrete Compressive Strength Prediction
 
-A machine-learning case study that predicts the 28-day compressive strength of
-concrete directly from its mix design and curing age  turning a 28-day lab wait
-into a same-day decision for quality control, cost control, and mix optimization.
+Predicting the 28-day compressive strength of concrete from mix proportions and curing age.
+
+Strength is the number that decides whether a mix can be poured, and confirming it means
+casting cylinders and crushing them 28 days later. The question here is how close you can
+get to that number on day one, using the mix design alone.
 
 ## Results
 
 | Metric | Value |
-| --- | --- |
-| R² (test) | **0.93** |
-| Typical error (MAE) | **± 3.0 MPa** |
-| Strength range covered | 2 – 83 MPa |
-| Lab mixes analyzed | 1,030 |
+|---|---|
+| R² (test set) | 0.93 |
+| Mean absolute error | 3.0 MPa |
+| Strength range in data | 2 – 83 MPa |
+| Mixes analyzed | 1,030 |
 
-The best model (histogram gradient boosting) predicts strength across the full
-operating range with unbiased residuals. Linear models plateau near R² ≈ 0.59 —
-concrete strength is too nonlinear for them — while tree ensembles reach 0.91–0.93.
+Linear models stop at R² ≈ 0.59. Strength does not respond linearly to its inputs, so the
+tree ensembles do far better: random forest and both gradient boosting variants land
+between 0.91 and 0.93. Residuals stay centered on zero across the range, with no drift at
+the high-strength end.
 
-## The edge: materials knowledge as features
+The raw data was complete but held 25 identical mixes. Those were dropped before splitting,
+otherwise the same row can sit in both train and test and inflate the score.
 
-The features that mattered most were **domain-engineered**: the water/binder and
-water/cement ratios (Abrams' law), total binder content, and the supplementary-
-materials fraction — none of which exist in the raw data. Permutation importance
-ranks these engineered ratios among the strongest predictors, alongside curing age.
-The physics that governs concrete is the same signal the model finds most useful.
+## Feature engineering
 
-## What's in this repo
+Most of the gain comes from variables that are not in the raw file:
 
-- `Concrete_Strength_Prediction.ipynb` — the full analysis: data quality checks,
-  exploratory analysis, domain feature engineering, model comparison, evaluation,
-  and interpretation. GitHub renders it directly in the browser.
-- `concrete_data.csv` — the dataset (also loaded from a public URL inside the notebook).
+- water/cement ratio (Abrams)
+- water/binder ratio, which accounts for slag and fly ash
+- total binder content
+- supplementary cementitious fraction
+- coarse/fine aggregate ratio
 
-## How to run
+Permutation importance puts water/binder and water/cement among the top predictors, behind
+curing age. The quantities a mix designer actually adjusts are the ones the model leans on.
+
+## Files
+
+- `Concrete_Strength_Prediction.ipynb` — data checks, exploration, feature engineering,
+  model comparison, evaluation, interpretation. GitHub renders it in the browser.
+- `concrete_data.csv` — the dataset. The notebook also pulls it from a public URL.
+
+## Running it
 
 ```bash
 pip install pandas numpy scikit-learn matplotlib seaborn jupyter
 jupyter notebook Concrete_Strength_Prediction.ipynb
 ```
 
-The notebook loads the data from a public URL, so it runs anywhere with no local
-setup. Methodology: 80/20 train–test split, 5-fold cross-validation, `random_state=42`.
+80/20 train-test split, 5-fold cross-validation, `random_state=42` throughout.
 
-## Data & license
+## Data
 
-Concrete Compressive Strength dataset — I-Cheng Yeh, UCI Machine Learning Repository
-(DOI 10.24432/C5PK67), licensed CC BY 4.0.
+Concrete Compressive Strength, I-Cheng Yeh, UCI Machine Learning Repository
+(DOI 10.24432/C5PK67), CC BY 4.0.
 
 ## Author
 
-Prepared by **[EKEN NGANDJUI Adamou Augustin]** — EKEYA Global Holdings LLC, Engineering & Data Analytics.
+Eken Ngandjui Adamou Augustin
+EKEYA Global Holdings LLC — engineering and data analytics
 [ekeyaglobal.com](https://ekeyaglobal.com)
